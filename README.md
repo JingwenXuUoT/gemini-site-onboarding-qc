@@ -2,6 +2,9 @@
 
 An end-to-end, reproducible R data quality and harmonization pipeline modeled on **GEMINI's 7 Computational Data Validation Checks** (`PMC7936532` / `PMID 40079834`). This project simulates onboarding a new hospital site (`ADMDAD` admissions and `LAB` biochemistry/hematology feeds) into a standardized Data Reference Model (DRM), detects structural and clinical anomalies, applies programmatic remediation, and generates an automated R Markdown audit report.
 
+## Live report
+[https://jingwenxuuot.github.io/gemini-site-onboarding-qc/}
+
 ## Repository Structure
 * `R/00_simulate_raw_site.R` — Simulates multi-table hospital extracts (`ADMDAD` & `LAB`) with realistic site-onboarding anomalies.
 * `R/01_ingest_and_schema.R` — Enforces explicit column types (`readr`) to prevent parser coercion bugs and checks primary key (`genc_id`) uniqueness.
