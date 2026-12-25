@@ -1,0 +1,10 @@
+GEMINI_Check,Anomalies_Detected,Remediation_Applied,Post_Clean_Remaining
+Schema Integrity: Duplicate Encounter IDs,20,Deduplicated ADMDAD on primary key genc_id,0
+Check 1: Admissions Volume Drop (>40% below median),1,Flagged July 2025 for hospital IT re-extraction,1
+Check 3: Orphan Lab Records (No ADMDAD Match),30,Quarantined orphan lab rows via inner_join(),0
+Check 4: Negative Length-of-Stay (Disch < Adm),15,Excluded records with discharge < admission,0
+Check 4: Out-of-Window Lab Collections (>24h post-disch),29,"Filtered labs outside [ED/Adm - 24h, Disch + 24h]",0
+Check 4: Q4 Pre-Admission ED Lab Feed Dropout,3,Logged Q4 ED interface gap in site sign-off report,3
+Check 5: Missing Laboratory Result Units,0,Imputed explicit 'MISSING_UNIT' sentinel label,0
+Check 6: Hemoglobin Unit/Assay Shift (g/dL vs g/L),73,Converted g/dL values to g/L (x10) in result_value_std,0
+Check 7: Sodium Symbol Parsed as Literal 'NA',252,Mapped literal 'NA' test code to 'Sodium' in test_name_std,0

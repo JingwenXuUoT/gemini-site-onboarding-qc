@@ -1,0 +1,54 @@
+---
+title: "Hospital Site Onboarding Data Quality Audit (GEMINI QC1–QC7 Framework)"
+author: "Jingwen Xu"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+knitr::opts_knit$set(root.dir = "..")
+library(dplyr)
+library(tidyr)
+library(readr)
+library(knitr)
+
+# Run pipeline from project root
+source("R/run_all.R")
+```
+
+## 1. Executive Summary
+This report audits raw administrative (`ADMDAD`) and clinical laboratory (`LAB`) extracts from a simulated hospital site onboarding feed against **GEMINI's Data Reference Model (DRM)** using a programmatic **QC1–QC7** validation pipeline in R.
+
+* **Raw Admissions Ingested:** `r nrow(schema_res$admdad_raw)` rows (`r nrow(final_res$admdad_clean)` validated)
+* **Raw Lab Records Ingested:** `r nrow(schema_res$lab_raw)` rows (`r nrow(final_res$lab_clean)` validated)
+
+
+```{r summary-table}
+kable(final_res$audit_summary, caption = "Summary of Data Quality Checks, Anomalies Detected, and Remediation")
+```
+
+## 2. Checks 1–3: Longitudinal Volume & Encounter Linkage
+To detect silent feed dropouts or orphan laboratory records, encounter and specimen volumes were profiled monthly and joined on `genc_id`.
+
+![Check 1 Admissions Trend](../outputs/figures/check1_admissions_trend.png)
+
+```{r qc3-table}
+kable(qc1_4$check3_adm_volume, caption = "Monthly Admission-Specific Lab Coverage (Check 3)")
+```
+
+## 3. Check 4: Encounter Window & ED-to-Inpatient Timing
+Specimen collection timestamps were evaluated relative to Emergency Department arrival (`ed_arrival_date_time`), inpatient admission (`admission_date_time`), and discharge (`discharge_date_time`).
+
+![Check 4 ED Phase Gap](../outputs/figures/check4_ed_phase_gap.png)
+
+## 4. Checks 5–7: Variable Presence, Unit Shifts & Parsing Bugs
+Laboratory fields were audited for missing units (`Check 5`), assay/unit shifts such as Hemoglobin reported in `g/dL` vs. `g/L` (`Check 6`), and CSV parser coercion of Sodium (`"Na"` → `"NA"`, `Check 7`).
+
+```{r qc6-table}
+kable(head(qc5_7$check6_units, 12), caption = "Monthly Lab Value Distributions and Unit Drift (Check 6)")
+```
